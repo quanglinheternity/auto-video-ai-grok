@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Grok Fashion Automation",
+  "version": "1.0",
+  "description": "Auto create fashion videos on Grok + get prompts from ChatGPT",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://grok.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://grok.com/imagine*"
+      ],
+      "js": [
+        "content_grok.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "content_chatgpt.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Grok Fashion Tool"
+  }
+}
