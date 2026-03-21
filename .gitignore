@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Completed/
+Failed/
+Outputs/
+.gemini/
+.agent/
+.agents/
+_agent/
+_agents/
+.DS_Store
+node_modules/
+dist/
+build/
+*.log

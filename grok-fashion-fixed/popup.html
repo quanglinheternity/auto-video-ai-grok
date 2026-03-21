@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Grok Automation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0c0c0c;
+      --s1: #141414;
+      --s2: #1c1c1c;
+      --s3: #242424;
+      --border: #2a2a2a;
+      --green: #00e87a;
+      --green-d: rgba(0, 232, 122, 0.08);
+      --green-b: rgba(0, 232, 122, 0.22);
+      --text: #e8e8e8;
+      --muted: #555;
+      --muted2: #888;
+      --red: #ff4444;
+      --yellow: #ffaa00;
+      --blue: #6eb5ff
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      width: 100%;
+      min-width: 340px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      overflow-x: hidden
+    }
+
+    .hdr {
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .hdr-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #00e87a, #00b4d8);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0
+    }
+
+    .hdr h1 {
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    .hdr p {
+      font-size: 10px;
+      color: var(--muted2);
+      margin-top: 1px
+    }
+
+    .status-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      transition: all .3s
+    }
+
+    .status-pill.running {
+      background: var(--green-d);
+      border-color: var(--green-b);
+      color: var(--green);
+      animation: blink 1.4s infinite
+    }
+
+    .status-pill.done {
+      background: rgba(0, 200, 83, .1);
+      border-color: rgba(0, 200, 83, .3);
+      color: #4caf50
+    }
+
+    .status-pill.error {
+      background: rgba(255, 68, 68, .1);
+      border-color: rgba(255, 68, 68, .25);
+      color: var(--red)
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .5
+      }
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--s1);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 0;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all .2s
+    }
+
+    .tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green)
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text)
+    }
+
+    .panel {
+      display: none
+    }
+
+    .panel.active {
+      display: block
+    }
+
+    .body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px
+    }
+
+    .slabel {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .slabel::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px
+    }
+
+    .mode-btn {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      color: var(--muted2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s
+    }
+
+    .mode-btn span {
+      font-size: 18px
+    }
+
+    .mode-btn:hover {
+      border-color: #444;
+      background: var(--s3);
+      color: var(--text)
+    }
+
+    .mode-btn.active {
+      background: var(--green-d);
+      border-color: var(--green-b);
+      color: var(--green)
+    }
+
+    .drop-zone {
+      background: var(--s2);
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .drop-zone:hover {
+      border-color: #444;
+      background: var(--s3)
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--green);
+      background: var(--green-d)
+    }
+
+    .drop-zone.has-files {
+      border-color: var(--green-b);
+      background: var(--green-d)
+    }
+
+    .drop-icon {
+      font-size: 22px;
+      margin-bottom: 5px
+    }
+
+    .drop-text {
+      font-size: 12px;
+      color: var(--muted2)
+    }
+
+    .drop-text strong {
+      color: var(--text)
+    }
+
+    .drop-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px
+    }
+
+    .drop-zone.has-files .drop-text {
+      color: var(--green)
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+      max-height: 58px;
+      overflow-y: auto
+    }
+
+    .chip {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--s3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--muted2);
+      cursor: pointer;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: border-color .15s
+    }
+
+    .chip:hover {
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    #fileInput {
+      display: none
+    }
+
+    .prompt-mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px
+    }
+
+    .pm-btn {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid var(--border);
+      background: var(--s2);
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .pm-btn.active {
+      background: var(--green-d);
+      border-color: var(--green-b);
+      color: var(--green)
+    }
+
+    .pm-btn:hover:not(.active) {
+      border-color: #444;
+      color: var(--text)
+    }
+
+    .ta-wrap {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color .15s
+    }
+
+    .ta-wrap:focus-within {
+      border-color: var(--green-b)
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      max-height: 130px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.65;
+      padding: 9px 11px
+    }
+
+    .ta-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 11px 6px;
+      border-top: 1px solid var(--border);
+      background: var(--s1)
+    }
+
+    .ta-hint {
+      font-size: 10px;
+      color: var(--muted);
+      font-style: italic
+    }
+
+    .ta-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted)
+    }
+
+    .ta-count span {
+      color: var(--green)
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .ctrl-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .ctrl-item label {
+      font-size: 11px;
+      color: var(--muted2)
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      padding: 6px 9px;
+      outline: none;
+      transition: border-color .15s;
+      width: 100%
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--green-b)
+    }
+
+    select {
+      cursor: pointer
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted2);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s
+    }
+
+    .step-btn:first-child {
+      border-radius: 6px 0 0 6px
+    }
+
+    .step-btn:last-child {
+      border-radius: 0 6px 6px 0
+    }
+
+    .step-btn:hover {
+      color: var(--green);
+      border-color: var(--green-b)
+    }
+
+    .step-input {
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      text-align: center;
+      width: 50px !important
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px
+    }
+
+    .toggle-row .tr-label {
+      font-size: 12px;
+      color: var(--muted2)
+    }
+
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      cursor: pointer;
+      flex-shrink: 0
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0
+    }
+
+    .tslider {
+      position: absolute;
+      inset: 0;
+      background: #333;
+      border-radius: 20px;
+      transition: .25s
+    }
+
+    .tslider::before {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #666;
+      left: 3px;
+      top: 3px;
+      transition: .25s
+    }
+
+    .toggle input:checked+.tslider {
+      background: var(--green)
+    }
+
+    .toggle input:checked+.tslider::before {
+      background: #000;
+      transform: translateX(18px)
+    }
+
+    .queue-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px
+    }
+
+    .q-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 9px;
+      border-radius: 20px;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all .3s
+    }
+
+    .q-badge.live {
+      background: var(--green-d);
+      border-color: var(--green-b);
+      color: var(--green)
+    }
+
+    .queue-box {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 64px;
+      max-height: 110px;
+      overflow-y: auto;
+      padding: 5px
+    }
+
+    .q-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      margin-bottom: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      transition: all .2s
+    }
+
+    .q-item.pending {
+      color: var(--muted)
+    }
+
+    .q-item.running {
+      color: var(--green);
+      background: var(--green-d);
+      border-color: rgba(0, 232, 122, .12)
+    }
+
+    .q-item.done {
+      color: #4caf50
+    }
+
+    .q-item.error {
+      color: var(--red)
+    }
+
+    .q-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .pending .q-dot {
+      background: var(--muted)
+    }
+
+    .running .q-dot {
+      background: var(--green);
+      animation: pulse 1s infinite
+    }
+
+    .done .q-dot {
+      background: #4caf50
+    }
+
+    .error .q-dot {
+      background: var(--red)
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .25
+      }
+    }
+
+    .q-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .q-time {
+      color: var(--muted);
+      flex-shrink: 0;
+      font-size: 9px
+    }
+
+    .q-empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+      font-size: 11px
+    }
+
+    .log-box {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 56px;
+      max-height: 80px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 7px 9px;
+      line-height: 1.75
+    }
+
+    .log-ok {
+      color: #4caf50
+    }
+
+    .log-err {
+      color: var(--red)
+    }
+
+    .log-info {
+      color: var(--blue)
+    }
+
+    .log-warn {
+      color: var(--yellow)
+    }
+
+    .log-dim {
+      color: var(--muted)
+    }
+
+    .prog-wrap {
+      background: var(--s3);
+      border-radius: 99px;
+      height: 3px;
+      overflow: hidden
+    }
+
+    .prog-bar {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--green), #00b4d8);
+      width: 0%;
+      transition: width .4s ease
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 7px
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all .15s
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #000
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: #00ff88;
+      transform: translateY(-1px)
+    }
+
+    .btn-green:disabled {
+      opacity: .3;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn-ghost {
+      background: var(--s2);
+      color: var(--muted2);
+      border: 1px solid var(--border)
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: #444
+    }
+
+    .btn-red {
+      background: rgba(255, 68, 68, .1);
+      color: var(--red);
+      border: 1px solid rgba(255, 68, 68, .2)
+    }
+
+    .btn-red:hover {
+      background: rgba(255, 68, 68, .2)
+    }
+
+    .sitem {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .sitem label {
+      font-size: 11px;
+      color: var(--muted2)
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.6
+    }
+
+    .mode-banner {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 11px;
+      color: var(--muted2);
+      display: none;
+      gap: 7px;
+      align-items: center;
+      margin-top: 7px
+    }
+
+    .mode-banner.show {
+      display: flex
+    }
+
+    .mode-banner .mb-icon {
+      font-size: 16px;
+      flex-shrink: 0
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px
+    }
+
+    .grok-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px
+    }
+
+    .grok-overlay.active {
+      display: flex
+    }
+
+    .grok-card {
+      background: #1a1608;
+      border: 1px solid #3d310a;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      max-width: 300px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .6)
+    }
+
+    .grok-card-icon {
+      font-size: 30px;
+      color: #ffaa00;
+      margin-bottom: 14px
+    }
+
+    .grok-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffaa00;
+      margin-bottom: 8px
+    }
+
+    .grok-card p {
+      font-size: 12px;
+      color: rgba(255, 170, 0, .7);
+      line-height: 1.6;
+      margin-bottom: 18px
+    }
+
+    .btn-nav {
+      background: var(--green);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .2s
+    }
+
+    .btn-nav:hover {
+      background: #00ff88;
+      transform: translateY(-1px)
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TAB VALIDATION OVERLAY -->
+  <div class="grok-overlay" id="tabOverlay">
+    <div class="grok-card">
+      <div class="grok-card-icon">⚠️</div>
+      <h2>Không ở trang Grok</h2>
+      <p>Extension chỉ hoạt động khi bạn đang ở trang <strong>grok.com/imagine</strong>.</p>
+      <button class="btn-nav" id="btnGoGrok">↗️ Mở Grok Imagine</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-icon">🎬</div>
+      <div>
+        <h1>Grok Automation</h1>
+        <p>Fashion AI Batch Tool</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+      <select id="langSel"
+        style="font-size:10px;padding:2px 5px;width:auto;background:var(--s1);border-color:var(--border);">
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+      <span class="status-pill" id="statusPill">IDLE</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tabControl">⚡ Control</button>
+    <button class="tab" id="tabSetting">⚙️ Setting</button>
+  </div>
+
+  <!-- ══ CONTROL PANEL ══ -->
+  <div class="panel active" id="panel-control">
+    <div class="body">
+
+      <!-- MODE SELECTION -->
+      <div>
+        <div class="slabel">Chế độ</div>
+        <div class="mode-grid">
+          <button class="mode-btn" id="btnTextVideo" data-mode="text-video"><span>🪄</span>Text → Video</button>
+          <button class="mode-btn active" id="btnFrameVideo" data-mode="frame-video"><span>🎬</span>Frame →
+            Video</button>
+          <button class="mode-btn" id="btnTextImage" data-mode="text-image"><span>⭐</span>Text → Image</button>
+          <button class="mode-btn" id="btnImageImage" data-mode="image-image"><span>🖼️</span>Image → Image</button>
+        </div>
+        <div class="mode-banner show" id="modeBanner">
+          <span class="mb-icon" id="modeBannerIcon">🎬</span>
+          <span id="modeBannerText">Upload ảnh frame → Grok tạo video từ ảnh của bạn</span>
+        </div>
+      </div>
+
+      <!-- FILE INPUT -->
+      <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp" />
+
+      <!-- DROP ZONE -->
+      <div id="dropZoneWrap">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon" id="dropIcon">📁</div>
+          <div class="drop-text" id="dropText"><strong>Click để chọn ảnh</strong> hoặc kéo thả</div>
+          <div class="drop-sub" id="dropSub">Nhiều ảnh cùng lúc • JPG, PNG, WEBP</div>
+          <div class="file-chips" id="fileChips"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS ROW -->
+      <div class="ctrl-grid">
+        <div class="ctrl-item">
+          <label>Concurrent Prompts</label>
+          <select id="concurrentSel">
+            <option value="1">1 prompt</option>
+            <option value="2">2 prompts</option>
+            <option value="3">3 prompts</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label>Prompt Delay (s)</label>
+          <div class="stepper">
+            <button class="step-btn" id="delayMinus">−</button>
+            <input type="number" id="delayInput" class="step-input" value="0" min="0" max="120" />
+            <button class="step-btn" id="delayPlus">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROMPTS -->
+      <div>
+        <div class="slabel">Prompts</div>
+        <div class="prompt-mode-row">
+          <button class="pm-btn active" id="pmBlank">Dòng trống = prompt mới</button>
+          <button class="pm-btn" id="pmLine">Mỗi dòng = 1 prompt</button>
+        </div>
+        <div class="ta-wrap">
+          <textarea id="promptArea"
+            placeholder="Nhập prompt ở đây...&#10;&#10;Cách nhau bằng dòng trống để tạo prompt thứ 2&#10;&#10;Prompt thứ 3...">Người mẫu nâng điện thoại lên bằng một động tác tinh tế, sau đó hạ xuống nhẹ nhàng, chuyển động camera làm nổi bật tỷ lệ của bộ trang phục trong khi vẫn giữ nguyên góc nhìn qua gương và giữ đúng chi tiết trang phục cô gái đang mặc. Tuyệt đối không được lỗi tay và không được lỗi chân. Người mẫu bước đi chậm rãi, vừa đi vừa phô diễn diện mạo của bộ trang phục đang mặc, không làm thay đổi chi tiết trang phục.</textarea>
+          <div class="ta-footer">
+            <span class="ta-hint">Prompts áp dụng lần lượt cho mỗi ảnh</span>
+            <span class="ta-count"><span id="pCount">1</span> prompt(s)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTO RENAME -->
+      <div class="toggle-row">
+        <span class="tr-label">Auto rename file khi download</span>
+        <label class="toggle"><input type="checkbox" id="autoRename" checked /><span class="tslider"></span></label>
+      </div>
+
+      <!-- QUEUE -->
+      <div>
+        <div class="queue-hdr">
+          <div class="slabel" style="margin:0;flex:1">Prompt Queue</div>
+          <span class="q-badge" id="qBadge">0 active</span>
+        </div>
+        <div class="queue-box" id="queueBox">
+          <div class="q-empty">Queue trống — bấm Run để bắt đầu</div>
+        </div>
+      </div>
+
+      <!-- PROGRESS + LOG -->
+      <div>
+        <div class="prog-wrap">
+          <div class="prog-bar" id="progBar"></div>
+        </div>
+        <div class="log-box" id="logBox" style="margin-top:7px">
+          <div class="log-dim">Sẵn sàng...</div>
+        </div>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnClear">🔄 Clear</button>
+        <button class="btn btn-green" id="btnRun">▷ Run</button>
+        <button class="btn btn-red" id="btnStop" style="display:none">⏹ Stop</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SETTING PANEL ══ -->
+  <div class="panel" id="panel-setting">
+    <div class="body">
+
+      <div>
+        <div class="slabel">Output Video</div>
+        <div class="ctrl-grid">
+          <div class="sitem"><label>Videos mỗi ảnh</label><input type="number" id="sQty" value="1" min="1" max="10" />
+          </div>
+          <div class="sitem"><label>Tỷ lệ khung hình</label>
+            <select id="sAspect">
+              <option value="9:16">9:16 (Dọc)</option>
+              <option value="16:9">16:9 (Ngang)</option>
+              <option value="1:1">1:1 (Vuông)</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Thời lượng</label>
+            <select id="sDuration">
+              <option value="6s">6 giây</option>
+              <option value="10s">10 giây</option>
+              <option value="15s">15 giây</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Chất lượng</label>
+            <select id="sQuality">
+              <option value="480p">480p</option>
+              <option value="720p">720p</option>
+              <option value="1080p">1080p (HD)</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Đặt tên file</label>
+            <select id="sNaming">
+              <option value="index">image_v1.mp4</option>
+              <option value="timestamp">image_123456.mp4</option>
+              <option value="both">image_v1_123456.mp4</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="slabel">Output Image</div>
+        <div class="ctrl-grid">
+          <div class="sitem"><label>Ảnh mỗi task</label><input type="number" id="sImgQty" value="4" min="1" max="10" />
+          </div>
+          <div class="sitem"><label>Định dạng</label>
+            <select id="sImgFormat">
+              <option value="jpg">JPG</option>
+              <option value="png">PNG</option>
+              <option value="webp">WEBP</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="slabel">Upscale HD</div>
+        <div class="toggle-row"><span class="tr-label">Tự động upscale lên HD</span><label class="toggle"><input
+              type="checkbox" id="sUpscale" checked /><span class="tslider"></span></label></div>
+        <div class="toggle-row" style="margin-top:6px"><span class="tr-label">Bỏ qua nếu đã là HD</span><label
+            class="toggle"><input type="checkbox" id="sSkipHD" checked /><span class="tslider"></span></label></div>
+      </div>
+
+      <div>
+        <div class="slabel">Thư mục Download</div>
+        <input type="text" id="sFolder" value="GrokFashion" placeholder="Tên thư mục trong Downloads" />
+      </div>
+
+      <div>
+        <div class="slabel">Ngôn ngữ giao diện Grok</div>
+        <p class="hint" style="margin-bottom:8px">Chọn ngôn ngữ phù hợp với giao diện Grok để extension nhận đúng nút
+          bấm</p>
+        <div class="ctrl-grid">
+          <div class="sitem"><label>Nút Tạo video</label>
+            <select id="sVideoBtn">
+              <option value="vi">Tạo video (VI)</option>
+              <option value="en">Create video (EN)</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Mục Upscale</label>
+            <select id="sUpscaleLabel">
+              <option value="vi">Nâng cấp video (VI)</option>
+              <option value="en">Upscale video (EN)</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Nút Tùy chọn</label>
+            <select id="sMoreBtn">
+              <option value="vi">Tùy chọn khác (VI)</option>
+              <option value="en">More (EN)</option>
+            </select>
+          </div>
+          <div class="sitem"><label>Nút Bỏ qua</label>
+            <select id="sSkipBtn">
+              <option value="vi">Bỏ qua (VI)</option>
+              <option value="en">Skip (EN)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-green" id="btnSaveSettings" style="width:100%">💾 Lưu Settings</button>
+    </div>
+  </div>
+
+  <input type="hidden" id="sCustomFileName" value="" />
+  <script src="popup.js"></script>
+</body>
+
+</html>

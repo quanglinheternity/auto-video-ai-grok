@@ -1,0 +1,20 @@
+[
+    {
+        "image": "565918.png",
+        "prompt": "A beautiful girl walking in a futuristic neon city, cyberpunk style, cinematic lighting",
+        "duration": "6s",
+        "quality": "480p",
+        "aspect": "9:16",
+        "file_name": "girl_v1",
+        "download_dir": "GrokFashion/CharacterA"
+    },
+    {
+        "image": "no-image.png",
+        "prompt": "Camera panning across a massive sci-fi spaceship in the galaxy",
+        "duration": "6s",
+        "quality": "480p",
+        "aspect": "16:9",
+        "file_name": "spaceship_v1",
+        "download_dir": "GrokFashion/ScenarioB"
+    }
+]
